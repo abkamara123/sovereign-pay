@@ -8,4 +8,7 @@ export default defineSchema({
   payouts: defineTable({ merchantSlug: v.string(), amountCents: v.number(), currency: v.string(), rail: v.string(), destination: v.string(), status: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
   apiKeys: defineTable({ merchantId: v.id("merchants"), merchantSlug: v.string(), publishableKey: v.string(), secretKeyHash: v.string(), storePlatform: v.string(), country: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
   subscriptions: defineTable({ merchantSlug: v.string(), plan: v.string(), monthlyUsdCents: v.number(), feeBps: v.number(), status: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
+  merchantAddons: defineTable({ merchantSlug: v.string(), addonId: v.string(), addonName: v.string(), priceUsdCents: v.number(), category: v.string(), status: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
+  railCredentials: defineTable({ rail: v.string(), mode: v.string(), publicKey: v.string(), secretKeyMasked: v.string(), status: v.string(), updatedAt: v.number() }).index("by_rail", ["rail"]),
+  migratedDomains: defineTable({ domain: v.string(), sourceHost: v.string(), targetCloudflareWorker: v.string(), merchantSlug: v.string(), status: v.string(), createdAt: v.number() }).index("by_domain", ["domain"]),
 });

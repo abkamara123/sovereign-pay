@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as backoffice from "../backoffice.js";
 import type * as fx from "../fx.js";
 import type * as ledger from "../ledger.js";
 import type * as merchants from "../merchants.js";
@@ -20,6 +21,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  backoffice: typeof backoffice;
   fx: typeof fx;
   ledger: typeof ledger;
   merchants: typeof merchants;
