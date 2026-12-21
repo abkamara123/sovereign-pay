@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   try {
     const b = await req.json();
     const names: string[] = Array.isArray(b.apps) && b.apps.length ? b.apps : Array.from({ length: Number(b.count || 10) }, (_, i) => `Sovereign-App-${String(i + 1).padStart(3, "0")}`);
-    const results = [];
+    const results: any[] = [];
     for (const name of names.slice(0, 50)) {
       const r = await convex.mutation(api.merchants.onboardMerchant, { businessName: String(name), country: String(b.country || "SL"), storePlatform: "Sovereign-200-Portfolio", defaultCurrency: String(b.currency || "USD"), isInternal: true });
       results.push(r);
