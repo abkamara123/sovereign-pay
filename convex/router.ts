@@ -20,7 +20,7 @@ export const createCheckoutSession = mutation({
   handler: async (ctx, a) => {
     const now = Date.now(), loc = a.locale.toLowerCase();
     let m = await ctx.db.query("merchants").withIndex("by_slug", (q: any) => q.eq("slug", a.merchantSlug)).first();
-    if (!m) { const id = await ctx.db.insert("merchants", { clerkUserId: "master", businessName: a.merchantSlug, slug: a.merchantSlug, isInternalPlatform: true, tier: "scale", customFeeBps: 150, fixedFeeCents: 30, defaultCurrency: "USD", kybStatus: "verified", createdAt: now }); m = await ctx.db.get(id); }
+    if (!m) { const id = await ctx.db.insert("merchants", { clerkUserId: "master", businessName: a.merchantSlug, slug: a.merchantSlug, isInternalPlatform: true, tier: "scale", customFeeBps: 215, fixedFeeCents: 25, defaultCurrency: "USD", kybStatus: "verified", createdAt: now }); m = await ctx.db.get(id); }
     const r = pickRail(a.buyerCountry, a.currency);
     const fee = Math.round((a.amountCents * m!.customFeeBps) / 10000) + m!.fixedFeeCents;
     const net = Math.max(0, a.amountCents - fee);

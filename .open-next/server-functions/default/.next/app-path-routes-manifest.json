@@ -1,0 +1,15 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/v1/checkout/route": "/api/v1/checkout",
+  "/api/v1/fx-swap/route": "/api/v1/fx-swap",
+  "/api/v1/gtm/generate/route": "/api/v1/gtm/generate",
+  "/api/v1/payouts/route": "/api/v1/payouts",
+  "/api/v1/session/[id]/route": "/api/v1/session/[id]",
+  "/api/v1/settle/route": "/api/v1/settle",
+  "/api/v1/treasury/route": "/api/v1/treasury",
+  "/checkout/[sessionId]/page": "/checkout/[sessionId]",
+  "/favicon.ico/route": "/favicon.ico",
+  "/gtm/page": "/gtm",
+  "/page": "/"
+}

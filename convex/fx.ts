@@ -10,11 +10,11 @@ export const swapCurrency = mutation({
     const src = await ctx.db.query("ledgerAccounts").withIndex("by_merchant_currency", (q: any) => q.eq("merchantId", m._id).eq("currency", from)).first();
     if (!src || src.balanceCents < a.amountCents) throw new Error("Insufficient " + from + " balance");
     const usdVal = a.amountCents / (RATES[from] || 1);
-    const outCents = Math.round(usdVal * (RATES[to] || 1) * 0.9985);
+    const outCents = Math.round(usdVal * (RATES[to] || 1) * 0.9875);
     let dst = await ctx.db.query("ledgerAccounts").withIndex("by_merchant_currency", (q: any) => q.eq("merchantId", m._id).eq("currency", to)).first();
     if (!dst) { const id = await ctx.db.insert("ledgerAccounts", { merchantId: m._id, accountCode: "MERCHANT_AVAILABLE", currency: to, balanceCents: 0, updatedAt: now }); dst = await ctx.db.get(id); }
     await ctx.db.patch(src._id, { balanceCents: src.balanceCents - a.amountCents, updatedAt: now });
     await ctx.db.patch(dst!._id, { balanceCents: dst!.balanceCents + outCents, updatedAt: now });
-    return { ok: true, from, to, debitedCents: a.amountCents, creditedCents: outCents, fxSpreadBps: 15 };
+    return { ok: true, from, to, debitedCents: a.amountCents, creditedCents: outCents, fxSpreadBps: 125 };
   },
 });
