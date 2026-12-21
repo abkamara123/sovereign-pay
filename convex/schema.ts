@@ -7,4 +7,5 @@ export default defineSchema({
   journalEntries: defineTable({ sessionId: v.optional(v.id("checkoutSessions")), merchantId: v.optional(v.id("merchants")), debitAccountId: v.id("ledgerAccounts"), creditAccountId: v.id("ledgerAccounts"), amountCents: v.number(), currency: v.string(), entryType: v.string(), description: v.string(), createdAt: v.number() }).index("by_session", ["sessionId"]),
   payouts: defineTable({ merchantSlug: v.string(), amountCents: v.number(), currency: v.string(), rail: v.string(), destination: v.string(), status: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
   apiKeys: defineTable({ merchantId: v.id("merchants"), merchantSlug: v.string(), publishableKey: v.string(), secretKeyHash: v.string(), storePlatform: v.string(), country: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
+  subscriptions: defineTable({ merchantSlug: v.string(), plan: v.string(), monthlyUsdCents: v.number(), feeBps: v.number(), status: v.string(), createdAt: v.number() }).index("by_slug", ["merchantSlug"]),
 });

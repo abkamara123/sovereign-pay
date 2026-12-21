@@ -4,6 +4,7 @@
     "/api/v1/checkout": {},
     "/api/v1/fx-swap": {},
     "/api/v1/gtm/generate": {},
+    "/api/v1/merchants/onboard": {},
     "/api/v1/payouts": {},
     "/api/v1/session/[id]": {},
     "/api/v1/settle": {},

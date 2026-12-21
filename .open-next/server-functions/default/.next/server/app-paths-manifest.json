@@ -4,6 +4,7 @@
   "/api/v1/checkout/route": "app-edge-has-no-entrypoint",
   "/api/v1/fx-swap/route": "app-edge-has-no-entrypoint",
   "/api/v1/gtm/generate/route": "app-edge-has-no-entrypoint",
+  "/api/v1/merchants/onboard/route": "app-edge-has-no-entrypoint",
   "/api/v1/payouts/route": "app-edge-has-no-entrypoint",
   "/api/v1/session/[id]/route": "app-edge-has-no-entrypoint",
   "/api/v1/settle/route": "app-edge-has-no-entrypoint",
@@ -11,5 +12,6 @@
   "/checkout/[sessionId]/page": "app-edge-has-no-entrypoint",
   "/favicon.ico/route": "app/favicon.ico/route.js",
   "/gtm/page": "app/gtm/page.js",
+  "/onboard/page": "app/onboard/page.js",
   "/page": "app/page.js"
 }
