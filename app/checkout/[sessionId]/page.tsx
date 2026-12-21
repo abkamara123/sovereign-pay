@@ -1,4 +1,5 @@
 "use client";
+export const runtime = "edge";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { ShieldCheck, CheckCircle2, Lock, Landmark, ArrowLeft } from "lucide-react";
