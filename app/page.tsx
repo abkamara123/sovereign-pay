@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import { SignInButton, Show, UserButton } from "@clerk/nextjs";
 import { Globe, ArrowRight, CheckCircle2, Wallet, Landmark, RefreshCw, Layers } from "lucide-react";
 type Lang = "en" | "fr" | "es" | "ar" | "de" | "zh";
 const T: Record<Lang, any> = {
@@ -19,6 +20,7 @@ export default function SovereignPayHome() {
   const [session, setSession] = useState<any>(null);
   const [treasury, setTreasury] = useState<any>({ accounts: [], sessions: [] });
   const [busy, setBusy] = useState(false);
+  const [envMode, setEnvMode] = useState<"sandbox" | "live">("sandbox");
   const [payOutAmt, setPayOutAmt] = useState(100);
   const [payOutRail, setPayOutRail] = useState("Instant USDC Wallet (Global)");
   const [payOutDest, setPayOutDest] = useState("0x71C9A4E");
@@ -34,7 +36,7 @@ export default function SovereignPayHome() {
       <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-2.5 font-bold text-xl text-white"><Landmark className="w-6 h-6 text-amber-400" /> SovereignPay <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">{t.badge}</span></div>
-          <div className="flex items-center gap-3"><a href="/enterprise" className="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">200-App Keys & Webhooks</a><a href="/onboard" className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs">Onboard Store (Get API Keys)</a><a href="/gtm" className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">2027 GTM & AI Video Engine</a><select value={lang} onChange={e => setLang(e.target.value as Lang)} className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-400"><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="ar">AR</option><option value="de">DE</option><option value="zh">ZH</option></select></div>
+          <div className="flex items-center gap-3"><button type="button" onClick={() => setEnvMode(envMode === "sandbox" ? "live" : "sandbox")} className={"px-3 py-1.5 rounded-lg font-mono font-bold text-xs " + (envMode === "sandbox" ? "bg-amber-400 text-slate-950" : "bg-emerald-400 text-slate-950")}>{envMode === "sandbox" ? "TEST SANDBOX" : "LIVE PRODUCTION"}</button><a href="/enterprise" className="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">200-App Keys & Webhooks</a><a href="/onboard" className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs">Onboard Store (Get API Keys)</a><a href="/gtm" className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">2027 GTM & AI Video Engine</a><select value={lang} onChange={e => setLang(e.target.value as Lang)} className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-400"><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="ar">AR</option><option value="de">DE</option><option value="zh">ZH</option></select><Show when="signed-out"><SignInButton mode="modal"><button className="px-3 py-1.5 rounded-lg bg-white text-slate-950 font-bold text-xs">Sign In</button></SignInButton></Show><Show when="signed-in"><UserButton /></Show></div>
         </div>
       </header>
       <main className="max-w-7xl mx-auto px-6 py-12 space-y-12">

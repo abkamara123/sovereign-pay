@@ -12,6 +12,7 @@ import type * as backoffice from "../backoffice.js";
 import type * as fx from "../fx.js";
 import type * as ledger from "../ledger.js";
 import type * as merchants from "../merchants.js";
+import type * as parity from "../parity.js";
 import type * as router from "../router.js";
 
 import type {
@@ -25,6 +26,7 @@ declare const fullApi: ApiFromModules<{
   fx: typeof fx;
   ledger: typeof ledger;
   merchants: typeof merchants;
+  parity: typeof parity;
   router: typeof router;
 }>;
 

@@ -16,7 +16,7 @@ function pickRail(c: string, u: string) {
   return { rail: "global_multi_rail", methods: ["Visa/Mastercard", "PayPal", "USDC"] };
 }
 export const createCheckoutSession = mutation({
-  args: { merchantSlug: v.string(), amountCents: v.number(), currency: v.string(), buyerCountry: v.string(), locale: v.string() },
+  args: { merchantSlug: v.string(), amountCents: v.number(), currency: v.string(), buyerCountry: v.string(), locale: v.string(), mode: v.optional(v.string()) },
   handler: async (ctx, a) => {
     const now = Date.now(), loc = a.locale.toLowerCase();
     let m = await ctx.db.query("merchants").withIndex("by_slug", (q: any) => q.eq("slug", a.merchantSlug)).first();
@@ -24,7 +24,7 @@ export const createCheckoutSession = mutation({
     const r = pickRail(a.buyerCountry, a.currency);
     const fee = Math.round((a.amountCents * m!.customFeeBps) / 10000) + m!.fixedFeeCents;
     const net = Math.max(0, a.amountCents - fee);
-    const sessionId = await ctx.db.insert("checkoutSessions", { merchantId: m!._id, amountCents: a.amountCents, currency: a.currency.toUpperCase(), buyerCountry: a.buyerCountry.toUpperCase(), selectedRail: r.rail, locale: loc, platformFeeCents: fee, netMerchantCents: net, status: "open", createdAt: now });
+    const sessionId = await ctx.db.insert("checkoutSessions", { merchantId: m!._id, amountCents: a.amountCents, currency: a.currency.toUpperCase(), buyerCountry: a.buyerCountry.toUpperCase(), selectedRail: r.rail, locale: loc, platformFeeCents: fee, netMerchantCents: net, status: "open", mode: a.mode || "sandbox", createdAt: now });
     return { sessionId, locale: loc, message: MSG[loc] || MSG.en, selectedRail: r.rail, availableMethods: r.methods, amountCents: a.amountCents, currency: a.currency.toUpperCase(), platformFeeCents: fee, netMerchantCents: net };
   },
 });

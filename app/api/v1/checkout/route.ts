@@ -12,9 +12,9 @@ export async function POST(req: Request) {
       amountCents: Number(body.amountCents || 50000),
       currency: String(body.currency || "SLE"),
       buyerCountry: String(geo),
-      locale: String(body.locale || "en"),
+      locale: String(body.locale || "en"), mode: String(body.mode || "sandbox"),
     });
     const stripeFee = Math.round(Number(body.amountCents || 50000) * 0.029 + 30);
-    return NextResponse.json({ ok: true, ...res, underwriting: "HUMAN_IN_THE_LOOP_PREAPPROVED", freezeRisk: "0% (Zero 120-Day Holds)", pricingModel: "Interchange++", merchantSavingsVsStripeCents: Math.max(0, stripeFee - res.platformFeeCents), agentReady: true });
+    return NextResponse.json({ ok: true, mode: String(body.mode || "sandbox"), ...res, underwriting: "HUMAN_IN_THE_LOOP_PREAPPROVED", freezeRisk: "0% (Zero 120-Day Holds)", pricingModel: "Interchange++", merchantSavingsVsStripeCents: Math.max(0, stripeFee - res.platformFeeCents), agentReady: true });
   } catch (e: any) { return NextResponse.json({ ok: false, error: e.message }, { status: 400 }); }
 }
