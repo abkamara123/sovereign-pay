@@ -1,82 +1,164 @@
 "use client";
-import { useState, useEffect } from "react";
-import { SignInButton, Show, UserButton } from "@clerk/nextjs";
-import { Globe, ArrowRight, CheckCircle2, Wallet, Landmark, RefreshCw, Layers } from "lucide-react";
-type Lang = "en" | "fr" | "es" | "ar" | "de" | "zh";
-const T: Record<Lang, any> = {
-  en: { dir: "ltr", badge: "200-APP CORE", title: "SovereignPay — Global Multi-Rail Checkout & Treasury OS", sub: "Zero Stripe freezes. Route payments across the United States (Stripe, PayPal, Venmo, Cash App & ACH), Sierra Leone Mobile Money, Pan-Africa, EU, MENA, APAC, LATAM & Instant USDC into your own double-entry ledger.", payBtn: "Create Routed Checkout", settleBtn: "Confirm & Settle to Treasury", treasury: "Live Master Sovereign Treasury (Double-Entry Ledger)", platform: "Platform / Merchant Slug", country: "Buyer Country & Currency", amount: "Amount", box: "Smart Rail Routing & Double-Entry Split", ph: "// Select any global corridor and click Create Routed Checkout...", ref: "Refresh", empty: "No settled balances yet—create & settle above!", accts: { RAIL_CLEARING: "RAIL CLEARING (ASSET)", MERCHANT_AVAILABLE: "MERCHANT AVAILABLE", PLATFORM_FEE_REVENUE: "PLATFORM FEE REVENUE" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-  fr: { dir: "ltr", badge: "NOYAU 200 APPS", title: "SovereignPay — Paiement Mondial Multi-Rails & Trésorerie", sub: "Zéro blocage Stripe. Routez vos paiements via États-Unis (Stripe, PayPal, Venmo, ACH), Mobile Money Sierra Leone & Afrique, UE, Moyen-Orient, Asie et USDC instantané dans votre propre grand livre.", payBtn: "Créer le Paiement Routé", settleBtn: "Confirmer & Régler", treasury: "Trésorerie Souveraine en Direct (Double Entrée)", platform: "Plateforme / Marchand", country: "Pays & Devise", amount: "Montant", box: "Routage Intelligent & Répartition", ph: "// Sélectionnez un corridor et cliquez sur Créer le Paiement...", ref: "Actualiser", empty: "Aucun solde réglé — créez et réglez une session ci-dessus !", accts: { RAIL_CLEARING: "COMPENSATION RAILS (ACTIF)", MERCHANT_AVAILABLE: "SOLDE MARCHAND DISPONIBLE", PLATFORM_FEE_REVENUE: "REVENUS COMMISSIONS" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-  es: { dir: "ltr", badge: "NÚCLEO 200 APPS", title: "SovereignPay — Checkout Global Multi-Riel y Tesorería", sub: "Sin bloqueos de Stripe. Enruta pagos en Estados Unidos (Stripe, PayPal, Venmo, ACH), Sierra Leona Mobile Money, África, Europa, Medio Oriente, Asia, LATAM y USDC instantáneo.", payBtn: "Crear Sesión de Pago", settleBtn: "Confirmar y Liquidar", treasury: "Tesorería Maestra en Vivo (Doble Entrada)", platform: "Plataforma / Comercio", country: "País y Moneda", amount: "Monto", box: "Enrutamiento Inteligente y División", ph: "// Selecciona un corredor y haz clic en Crear Sesión...", ref: "Actualizar", empty: "Sin saldos liquidados aún — crea y liquida una sesión arriba.", accts: { RAIL_CLEARING: "COMPENSACIÓN DE RIELES (ACTIVO)", MERCHANT_AVAILABLE: "SALDO DISPONIBLE COMERCIO", PLATFORM_FEE_REVENUE: "INGRESOS POR COMISIONES" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-  ar: { dir: "rtl", badge: "نواة 200 تطبيق", title: "SovereignPay — بوابة الدفع العالمية متعددة المسارات والخزينة", sub: "بدون تجميد الحسابات. وجّه المدفوعات عبر الولايات المتحدة (Stripe و PayPal و Venmo و ACH) وسيراليون وأفريقيا وأوروبا والشرق الأوسط وآسيا وعملة USDC الفورية مباشرة إلى دفتر الأستاذ الخاص بك.", payBtn: "إنشاء جلسة دفع ذكية", settleBtn: "تأكيد وتسوية في الخزينة", treasury: "الخزينة الرئيسية المباشرة (القيد المزدوج)", platform: "اسم المنصة / التاجر", country: "دولة المشتري والعملة", amount: "المبلغ", box: "التوجيه الذكي وتقسيم القيد المزدوج", ph: "// اختر أي مسار عالمي واضغط على إنشاء جلسة دفع...", ref: "تحديث", empty: "لا توجد أرصدة مسوّاة بعد — أنشئ جلسة دفع أعلاه!", accts: { RAIL_CLEARING: "مقاصة المسارات (أصول)", MERCHANT_AVAILABLE: "رصيد التاجر المتاح", PLATFORM_FEE_REVENUE: "إيرادات عمولات المنصة" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-  de: { dir: "ltr", badge: "200-APPS-KERN", title: "SovereignPay — Globaler Multi-Rail-Checkout & Treasury", sub: "Keine Stripe-Sperren. Leiten Sie Zahlungen über die USA (Stripe, PayPal, Venmo, ACH), Sierra Leone Mobile Money, Afrika, EU, Nahost, Asien, LATAM & Sofort-USDC direkt in Ihr Hauptbuch.", payBtn: "Checkout erstellen", settleBtn: "Bestätigen & Abwickeln", treasury: "Live Master Treasury (Doppelte Buchführung)", platform: "Plattform / Händler", country: "Käuferland & Währung", amount: "Betrag", box: "Smart-Rail-Routing & Buchung", ph: "// Korridor wählen und Checkout erstellen klicken...", ref: "Aktualisieren", empty: "Noch keine Salden — oben Zahlung erstellen & abwickeln!", accts: { RAIL_CLEARING: "ZAHLUNGS-CLEARING (AKTIVA)", MERCHANT_AVAILABLE: "HÄNDLERGUTHABEN VERFÜGBAR", PLATFORM_FEE_REVENUE: "PLATTFORM-GEBÜHRENERTRÄGE" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-  zh: { dir: "ltr", badge: "200应用核心引擎", title: "SovereignPay — 全球多通道收银台与主权资金账本", sub: "告别 Stripe 冻结。覆盖美国（Stripe、PayPal、Venmo、Cash App 与 ACH）、塞拉利昂移动支付、泛非、欧盟、中东、亚太、拉美及实时 USDC 结算，直达您的复式记账金库。", payBtn: "生成智能路由收银台", settleBtn: "确认并结算至主金库", treasury: "实时主权资金金库（复式记账明细）", platform: "平台 / 商户标识", country: "买家国家与币种", amount: "金额", box: "智能通道路由与复式分账明细", ph: "// 请选择任意全球支付通道并点击生成智能路由收银台...", ref: "刷新账本", empty: "暂无已结算余额 — 请在上方创建并结算一笔订单！", accts: { RAIL_CLEARING: "通道清算总账（资产）", MERCHANT_AVAILABLE: "商户可用余额（负债）", PLATFORM_FEE_REVENUE: "平台抽成净收入（营收）" }, c: ["North America — US/CA (Stripe / PayPal / Venmo / Cash App / ACH — USD)", "Europe — EU (SEPA Instant / Adyen — EUR)", "United Kingdom (Faster Payments — GBP)", "South America — LATAM (PIX / SPEI / Mercado Pago — BRL)", "Asia-Pacific — APAC (Alipay+ / WeChat Pay / UPI — CNY)", "Middle East — MENA (Mada / Checkout / Tabby — AED)", "North Africa (InstaPay Egypt / Fawry / CMI Morocco — EGP)", "West Africa (Paystack / Flutterwave / Wave / Orange / MTN / Africell — NGN)", "East Africa (M-Pesa / Airtel Money / MTN MoMo — KES)", "Southern & Central Africa (Ozow EFT / PayFast / MTN MoMo — ZAR)", "Global Borderless (Instant USDC Treasury)"] },
-};
-const CODES = [{ country: "US", currency: "USD" }, { country: "DE", currency: "EUR" }, { country: "GB", currency: "GBP" }, { country: "BR", currency: "BRL" }, { country: "CN", currency: "CNY" }, { country: "AE", currency: "AED" }, { country: "EG", currency: "EGP" }, { country: "NG", currency: "NGN" }, { country: "KE", currency: "KES" }, { country: "ZA", currency: "ZAR" }, { country: "US", currency: "USDC" }];
+import { ArrowRight, ShieldCheck, CheckCircle2, CreditCard, Globe2, Zap } from "lucide-react";
+
 export default function SovereignPayHome() {
-  const [lang, setLang] = useState<Lang>("en");
-  const [slug, setSlug] = useState("sierra-star-restaurant");
-  const [idx, setIdx] = useState(0);
-  const [amount, setAmount] = useState(1250);
-  const [session, setSession] = useState<any>(null);
-  const [treasury, setTreasury] = useState<any>({ accounts: [], sessions: [] });
-  const [busy, setBusy] = useState(false);
-  const [envMode, setEnvMode] = useState<"sandbox" | "live">("sandbox");
-  const [payOutAmt, setPayOutAmt] = useState(100);
-  const [payOutRail, setPayOutRail] = useState("Instant USDC Wallet (Global)");
-  const [payOutDest, setPayOutDest] = useState("0x71C9A4E");
-  const [payOutRes, setPayOutRes] = useState("");
-  const t = T[lang];
-  useEffect(() => { document.documentElement.dir = t.dir; document.documentElement.lang = lang; }, [lang, t.dir]);
-  const loadTreasury = async () => { const r = await fetch("/api/v1/treasury"); const d = await r.json(); if (d.ok) setTreasury(d); };
-  useEffect(() => { loadTreasury(); }, []);
-  const createCheckout = async () => { setBusy(true); const c = CODES[idx]; const r = await fetch("/api/v1/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ merchantSlug: slug, amountCents: Math.round(amount * 100), currency: c.currency, buyerCountry: c.country, locale: lang }) }); setSession(await r.json()); setBusy(false); loadTreasury(); };
-  const settleNow = async () => { if (!session?.sessionId) return; setBusy(true); await fetch("/api/v1/settle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sessionId: session.sessionId }) }); setSession({ ...session, status: "settled" }); setBusy(false); loadTreasury(); };
   return (
-    <div dir={t.dir} className="min-h-screen bg-slate-950 text-slate-100">
-      <header className="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5 font-bold text-xl text-white"><Landmark className="w-6 h-6 text-amber-400" /> SovereignPay <span className="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30">{t.badge}</span></div>
-          <div className="flex items-center gap-3"><button type="button" onClick={() => setEnvMode(envMode === "sandbox" ? "live" : "sandbox")} className={"px-3 py-1.5 rounded-lg font-mono font-bold text-xs " + (envMode === "sandbox" ? "bg-amber-400 text-slate-950" : "bg-emerald-400 text-slate-950")}>{envMode === "sandbox" ? "TEST SANDBOX" : "LIVE PRODUCTION"}</button><a href="/enterprise" className="px-3 py-1.5 rounded-lg bg-sky-400 text-slate-950 font-bold text-xs">200-App Keys & Webhooks</a><a href="/onboard" className="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-bold text-xs">Onboard Store (Get API Keys)</a><a href="/gtm" className="px-3 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-xs">2027 GTM & AI Video Engine</a><select value={lang} onChange={e => setLang(e.target.value as Lang)} className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-400"><option value="en">EN</option><option value="fr">FR</option><option value="es">ES</option><option value="ar">AR</option><option value="de">DE</option><option value="zh">ZH</option></select><Show when="signed-out"><SignInButton mode="modal"><button className="px-3 py-1.5 rounded-lg bg-white text-slate-950 font-bold text-xs">Sign In</button></SignInButton></Show><Show when="signed-in"><UserButton /></Show></div>
+    <div className="min-h-screen bg-white text-[#0A2540]">
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-100 px-6 py-4">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+          <a href="/" className="font-extrabold text-xl tracking-tight text-[#0A2540]">sovereign<span className="text-[#635BFF]">pay</span></a>
+          <nav className="hidden md:flex items-center gap-7 text-sm font-semibold text-[#0A2540]">
+            <a href="#solutions" className="hover:text-[#635BFF]">Products</a>
+            <a href="#protection" className="hover:text-[#635BFF]">Zero-Freeze Shield</a>
+            <a href="#connect" className="hover:text-[#635BFF]">Platforms & Splits</a>
+            <a href="#pricing" className="hover:text-[#635BFF]">Pricing</a>
+            <a href="https://workers.dev" target="_blank" className="hover:text-[#635BFF]">SovereignGTM OS</a>
+          </nav>
+          <div className="flex items-center gap-3">
+            <a href="/dashboard" className="px-4 py-2 rounded-full text-xs font-bold text-[#0A2540] border border-slate-200 hover:bg-slate-50">Sign in ›</a>
+            <a href="/onboard" className="px-4 py-2 rounded-full bg-[#635BFF] text-white text-xs font-bold hover:bg-[#5248F5]">Get started ›</a>
+          </div>
         </div>
       </header>
-      <main className="max-w-7xl mx-auto px-6 py-12 space-y-12">
-        <section className="space-y-4 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs"><Globe className="w-3.5 h-3.5" /> NORTH AMERICA • EUROPE • SOUTH AMERICA • ASIA • MIDDLE EAST • AFRICA • USDC</div>
-          <h1 className="text-3xl sm:text-5xl font-bold text-white leading-tight">{t.title}</h1>
-          <p className="text-slate-400 text-base sm:text-lg">{t.sub}</p>
-        </section>
-        <section className="grid lg:grid-cols-12 gap-8">
-          <div className="lg:col-span-6 p-6 rounded-2xl bg-slate-900 border border-slate-800 space-y-4">
-            <h2 className="font-semibold text-lg text-white flex items-center gap-2"><Layers className="w-5 h-5 text-amber-400" /> {t.payBtn}</h2>
-            <div><label className="text-xs text-slate-400 block mb-1">{t.platform}</label><input value={slug} onChange={e => setSlug(e.target.value)} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm" /></div>
-            <div><label className="text-xs text-slate-400 block mb-1">{t.country}</label><select value={idx} onChange={e => setIdx(Number(e.target.value))} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-sm">{t.c.map((lbl: string, i: number) => <option key={lbl} value={i}>{lbl}</option>)}</select></div>
-            <div><label className="text-xs text-slate-400 block mb-1">{t.amount}</label><input type="number" value={amount} onChange={e => setAmount(Number(e.target.value) || 0)} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-sm" /></div>
-            <button onClick={createCheckout} disabled={busy} className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm flex items-center justify-center gap-2">{t.payBtn} <ArrowRight className="w-4 h-4" /></button>
-          </div>
-          <div className="lg:col-span-6 p-6 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col justify-between space-y-4">
-            <div className="space-y-3">
-              <div className="text-xs font-mono text-amber-400 uppercase">{t.box}</div>
-              <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs font-mono text-emerald-300 overflow-auto max-h-64">{session ? JSON.stringify(session, null, 2) : t.ph}</pre>
+
+      <div className="relative overflow-hidden border-b border-slate-100">
+        <div className="pointer-events-none absolute -top-24 -right-24 w-[620px] h-[620px] rounded-full bg-gradient-to-tr from-[#635BFF]/30 via-pink-400/20 to-amber-300/35 blur-3xl" />
+        <div className="max-w-6xl mx-auto px-6 py-20 lg:py-24 relative">
+          <div className="max-w-2xl space-y-6">
+            <div className="text-xs font-mono font-semibold text-slate-500">Global corridors running on SovereignPay: <span className="text-[#0A2540] font-bold">195 Countries • 0.00% Freeze Rate</span></div>
+            <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.06] text-[#0A2540]">
+              Financial infrastructure to grow your revenue. <span className="text-slate-500 font-semibold">Accept payments, handle global treasury, and settle T+0—without 120-day freezes.</span>
+            </h1>
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a href="/onboard" className="px-6 py-3 rounded-lg bg-[#635BFF] text-white font-bold text-sm hover:bg-[#5248F5] inline-flex items-center gap-2">Get started ›</a>
+              <a href="/console" className="px-6 py-3 rounded-lg bg-white border border-slate-200 text-[#0A2540] font-bold text-sm hover:bg-slate-50">Test Live Checkout & FX</a>
             </div>
-            {session?.sessionId && <a href={"/checkout/" + session.sessionId} target="_blank" className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-semibold text-xs text-center block">↗ Open Hosted Customer Checkout (/checkout/{session.sessionId})</a>}
-            {session?.sessionId && session?.status !== "settled" && <button onClick={settleNow} disabled={busy} className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2"><CheckCircle2 className="w-4 h-4" /> {t.settleBtn}</button>}
           </div>
-        </section>
-        <section className="p-6 rounded-2xl bg-slate-900/80 border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between"><h2 className="font-semibold text-lg text-white flex items-center gap-2"><Wallet className="w-5 h-5 text-emerald-400" /> {t.treasury}</h2><button onClick={loadTreasury} className="text-xs text-amber-400 flex items-center gap-1"><RefreshCw className="w-3.5 h-3.5" /> {t.ref}</button></div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {treasury.accounts.length === 0 ? <div className="text-xs text-slate-500 col-span-full">{t.empty}</div> : treasury.accounts.map((a: any) => (
-              <div key={a._id} className="p-4 rounded-xl bg-slate-950 border border-slate-800"><div className="text-[11px] font-mono text-slate-400">{t.accts[a.accountCode] || a.accountCode}</div><div className="text-2xl font-bold text-emerald-400 mt-1">{(a.balanceCents / 100).toLocaleString()} {a.currency}</div></div>
-            ))}
+          <div className="mt-16 pt-8 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-6 gap-6 items-center text-center text-xs font-extrabold tracking-wider text-slate-400 uppercase">
+            <span>VISA / MC</span><span>Apple Pay</span><span>Orange Money</span><span>Africell</span><span>M-Pesa</span><span>USDC / SEPA</span>
           </div>
-          <div className="pt-6 border-t border-slate-800 grid md:grid-cols-4 gap-3 items-end"><div><label className="text-[11px] text-slate-400 block mb-1">Payout Rail (All Africa & Global)</label><select value={payOutRail} onChange={e => setPayOutRail(e.target.value)} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 text-xs"><option>Instant USDC Wallet (Global)</option><option>Pan-African Mobile Money (M-Pesa / Wave / MTN / Orange / Africell)</option><option>Local Bank Transfer (NIP / EFT / InstaPay / SEPA / ACH)</option><option>Wise / SWIFT International Wire</option></select></div><div><label className="text-[11px] text-slate-400 block mb-1">Destination Wallet / Phone / IBAN</label><input value={payOutDest} onChange={e => setPayOutDest(e.target.value)} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs" /></div><div><label className="text-[11px] text-slate-400 block mb-1">Withdraw Amount ({CODES[idx].currency})</label><input type="number" value={payOutAmt} onChange={e => setPayOutAmt(Number(e.target.value) || 0)} className="w-full p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs" /></div><button onClick={async () => { setBusy(true); const r = await fetch("/api/v1/payouts", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ merchantSlug: slug, amountCents: Math.round(payOutAmt * 100), currency: CODES[idx].currency, rail: payOutRail, destination: payOutDest }) }); const d = await r.json(); setPayOutRes(d.ok ? "Paid out! Remaining: " + (d.remainingBalanceCents / 100) + " " + CODES[idx].currency : d.error); setBusy(false); loadTreasury(); }} className="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">Withdraw Now (T+0)</button></div>{payOutRes && <div className="text-xs font-mono text-amber-300">{payOutRes}</div>}
-          <div className="pt-5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-xs text-slate-300"><strong className="text-amber-400">Interbank FX Treasury Swap (1.25% spread vs. Stripe/PayPal 3.5%):</strong> Convert settled {CODES[idx].currency} → Instant USDC</div>
-            <button onClick={async () => { setBusy(true); const r = await fetch("/api/v1/fx-swap", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ merchantSlug: slug, fromCurrency: CODES[idx].currency, toCurrency: "USDC", amountCents: Math.round(payOutAmt * 100) }) }); const d = await r.json(); setPayOutRes(d.ok ? "FX Swapped " + (d.debitedCents/100) + " " + d.from + " -> " + (d.creditedCents/100) + " USDC (1.25% interbank)" : d.error); setBusy(false); loadTreasury(); }} className="px-4 py-2 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 font-bold text-xs">Swap {payOutAmt} {CODES[idx].currency} → USDC</button>
-          </div></section>  <section className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
-          {[{ t: "1. Human-in-the-Loop Underwriting", d: "Zero 120-day Stripe/PayPal freezes. Upfront approval & pre-charge AI fraud shield." }, { t: "2. Hyper-Local Global Rails", d: "North/West/East/Central/South Africa, LATAM PIX, APAC Alipay+, MENA & US/EU." }, { t: "3. T+0 Interbank FX Treasury", d: "Instant settlement & 1.25% FX swaps vs. incumbents’ 3.5% currency tax." }, { t: "4. Interchange++ for SMBs", d: "Future-proof 2.15% + $0.25 Interchange++ — save ~45% vs. Stripe/PayPal cross-border bloat." }, { t: "5. Agentic & Vertical Checkout", d: "Built-in split payments, tax compliance & AI-agent KYA support." }].map(m => (<div key={m.t} className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-1.5"><div className="text-xs font-bold text-amber-400">{m.t}</div><p className="text-[11px] text-slate-400 leading-relaxed">{m.d}</p></div>))}
-        </section>
-      </main>
+        </div>
+      </div>
+
+      <div id="solutions" className="max-w-6xl mx-auto px-6 py-20 space-y-10">
+        <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight max-w-3xl text-[#0A2540]">
+          Flexible solutions for every business model. <span className="text-slate-500 font-semibold">Grow your business with a comprehensive set of payments and financial tools—designed to work individually or together.</span>
+        </h2>
+        <div className="grid lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div><h3 className="text-xl font-bold">Accept and optimize payments globally — online, in person, and through agents</h3></div>
+            <div className="grid sm:grid-cols-2 gap-4 items-end">
+              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2 text-xs">
+                <div className="text-center font-bold text-slate-500">Pay Sierra Star Bistro</div>
+                <div className="text-center text-2xl font-extrabold">$24.50</div>
+                <div className="flex justify-between pt-2 border-t border-slate-100"><span>Grilled Snapper</span><span>$22.00</span></div>
+                <div className="flex justify-between text-emerald-600"><span>Zero-Freeze Shield</span><span>Included</span></div>
+                <div className="flex justify-between font-bold pt-1 border-t border-slate-100"><span>Total</span><span>$24.50</span></div>
+              </div>
+              <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5 text-xs">
+                <div className="text-[11px] font-mono text-slate-400">checkout.sovereignpay.dev</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div className="py-1.5 rounded bg-emerald-500 text-white text-center font-bold">Orange Money</div>
+                  <div className="py-1.5 rounded bg-black text-white text-center font-bold">Apple Pay</div>
+                </div>
+                <div className="p-2 rounded border border-slate-200 text-slate-500">Card • M-Pesa • SEPA • USDC</div>
+              </div>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <h3 className="text-xl font-bold">Enable any billing model</h3>
+            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3 text-xs">
+              <div className="flex justify-between items-center"><span className="font-bold">Scale Plan</span><span className="text-slate-400">Billed monthly</span></div>
+              <div className="text-slate-500">Usage meter • $0.01 per 1,000 units</div>
+              <div className="h-2 rounded-full bg-gradient-to-r from-[#635BFF] via-pink-500 to-amber-400" />
+              <div className="pt-2 border-t border-slate-100 flex justify-between font-bold"><span>30-Day Volume</span><span>1,775,040</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="protection" className="grid md:grid-cols-3 gap-6">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-4">
+            <h3 className="text-xl font-bold">Stop fraud without stopping growth</h3>
+            <div className="rounded-xl border border-slate-200 p-4 bg-slate-50 space-y-2 text-xs">
+              <div className="flex justify-between font-mono text-[10px] text-emerald-700 font-bold"><span>RISK PROFILE COMPLETE</span><span>100%</span></div>
+              <div className="h-1.5 rounded-full bg-emerald-500" />
+              <div className="flex justify-between pt-2"><span>Pre-charge dispute shield</span><span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Active</span></div>
+              <div className="flex justify-between"><span>120-day bot freeze risk</span><span className="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold">0.00%</span></div>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-4">
+            <h3 className="text-xl font-bold">Issue multi-currency treasury cards</h3>
+            <div className="h-44 rounded-xl bg-gradient-to-tr from-[#635BFF] via-fuchsia-500 to-amber-300 p-5 text-white flex flex-col justify-between shadow-md">
+              <div className="font-mono text-xs font-bold">SOVEREIGN TREASURY</div>
+              <div className="flex justify-between items-end"><span className="font-mono text-xs">•••• 4242</span><span className="font-extrabold text-lg">VISA</span></div>
+            </div>
+          </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-4">
+            <h3 className="text-xl font-bold">Access borderless money movement with stablecoins & mobile money</h3>
+            <div className="h-44 rounded-xl border border-slate-100 bg-gradient-to-b from-indigo-50/60 to-white p-4 flex flex-col items-center justify-center space-y-2">
+              <span className="px-3 py-1 rounded-full bg-[#0A2540] text-white font-mono text-xs font-bold">$925.00 USDC • T+0</span>
+              <span className="text-xs text-slate-500">1.25% Interbank FX • Instant Global Settlement</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="connect" className="rounded-2xl border border-slate-200 bg-slate-50/70 p-6 sm:p-10 grid lg:grid-cols-3 gap-8 items-center">
+          <div className="space-y-4">
+            <h3 className="text-2xl font-extrabold">Embed payments in your platform</h3>
+            <p className="text-sm text-slate-600">Split payouts automatically across vendors, creators, and 200+ connected storefronts in North America, Europe, and Africa.</p>
+            <a href="/enterprise" className="inline-flex items-center gap-2 text-xs font-bold text-[#635BFF]">Explore 200-App Key Factory →</a>
+          </div>
+          <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm overflow-auto">
+            <div className="text-xs font-bold mb-3">Connected Accounts & Marketplace Splits</div>
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-slate-100 text-slate-400"><tr><th className="py-2">Account</th><th>Country</th><th>Balance</th><th>Volume</th></tr></thead>
+              <tbody>
+                <tr className="border-b border-slate-50"><td className="py-2 font-semibold">Sierra Star Bistro</td><td>Sierra Leone</td><td className="text-emerald-700 font-mono">$14,290.00</td><td className="font-mono">$84,560.00</td></tr>
+                <tr className="border-b border-slate-50"><td className="py-2 font-semibold">Vital Flow Commerce</td><td>United States</td><td className="text-emerald-700 font-mono">$8,348.00</td><td className="font-mono">$71,562.98</td></tr>
+                <tr><td className="py-2 font-semibold">Lagos Express Hub</td><td>Nigeria</td><td className="text-emerald-700 font-mono">$29,400.00</td><td className="font-mono">$194,669.65</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-gradient-to-b from-[#0A2540] to-[#1E1B4B] text-white py-20 px-6">
+        <div className="max-w-6xl mx-auto text-center space-y-12">
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">The backbone of global commerce</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div><div className="text-3xl sm:text-4xl font-extrabold">195+</div><div className="text-xs text-slate-300 mt-1">countries & local payment rails supported</div></div>
+            <div><div className="text-3xl sm:text-4xl font-extrabold">1.25%</div><div className="text-xs text-slate-300 mt-1">interbank FX spread (save 2.25% vs banks)</div></div>
+            <div><div className="text-3xl sm:text-4xl font-extrabold">99.999%</div><div className="text-xs text-slate-300 mt-1">historical uptime on Cloudflare Edge</div></div>
+            <div><div className="text-3xl sm:text-4xl font-extrabold">T+0</div><div className="text-xs text-slate-300 mt-1">instant USDC & mobile money settlement</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pricing" className="max-w-6xl mx-auto px-6 py-20 space-y-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2">
+          <h2 className="text-3xl font-extrabold">Transparent Interchange++ Pricing</h2>
+          <p className="text-sm text-slate-600">Beat Stripe (2.9% + $0.30) and PayPal (3.49% + $0.49) from Day 1—plus 20 optional Risk & GTM Add-Ons.</p>
+        </div>
+        <div className="grid md:grid-cols-3 gap-6">
+          {[
+            { name: "Starter", price: "$0/mo", rate: "2.15% + $0.25", desc: "Zero 120-day freezes, 195 corridors, Payment Links & T+0 USDC payouts." },
+            { name: "Growth", price: "$79/mo", rate: "1.75% + $0.25", desc: "Lower Interchange++ rate, Pre-Charge AI Fraud Shield & multi-currency treasury." },
+            { name: "Scale", price: "$249/mo", rate: "1.45% + $0.25", desc: "Institutional volume pricing, dedicated human risk underwriter & white-label checkout." }
+          ].map(t => (
+            <div key={t.name} className="rounded-2xl border border-slate-200 bg-white p-6 flex flex-col justify-between space-y-4">
+              <div>
+                <div className="font-bold text-base">{t.name}</div>
+                <div className="text-2xl font-extrabold text-[#635BFF] mt-1">{t.price} <span className="text-xs font-normal text-slate-500">({t.rate})</span></div>
+                <p className="text-xs text-slate-600 mt-2">{t.desc}</p>
+              </div>
+              <a href="/onboard" className="w-full py-2.5 px-4 rounded-lg bg-[#635BFF] text-white text-center font-bold text-xs hover:bg-[#5248F5]">Start with {t.name} ›</a>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <footer className="border-t border-slate-200 bg-slate-50 py-8 px-6 text-center text-xs text-slate-500">
+        © 2026 SovereignPay Global Infrastructure • <a href="/console" className="text-[#635BFF] font-semibold">Checkout Console</a> • <a href="/dashboard" className="text-[#635BFF] font-semibold">Merchant Back Office</a> • <a href="/admin" className="text-[#635BFF] font-semibold">HQ Admin</a>
+      </footer>
     </div>
   );
 }
